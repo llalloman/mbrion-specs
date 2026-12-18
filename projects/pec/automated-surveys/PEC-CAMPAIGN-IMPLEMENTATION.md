@@ -1,6 +1,16 @@
 # PEC — Plan maestro de implementación autónoma de Campaign
 
-## Estado de avance (2026-10-26)
+## Flujo vigente de pruebas (2026-12-18)
+
+1. Los cinco registros sintéticos están en `bi_integration.mqt_venta_afiliado_mes`, réplica PostgreSQL de la estructura de la vista materializada. No se consultan directamente desde BigQuery durante la navegación.
+2. El formulario obtiene Departamento, Clasificación y Subclasificación de las columnas de esa misma tabla. Empresa, Formato y Local se obtienen de los catálogos PEC; `COD_REF` identifica el local y de él se resuelven formato y empresa.
+3. La audiencia aplica el rango fijo de compra, fecha de evaluación y filtros, agrupa las líneas por `NUMERODOCUMENTO` y muestra conteos sin identificadores personales. Una factura elegible genera una sola invitación por campaña.
+4. Programación, envío manual, deduplicación, token de invitación, encuesta pública y reporte conservan el flujo Campaign existente. El proveedor de prueba exige el destino Neon autorizado y exactamente las cinco facturas sintéticas; un cambio en la réplica cambia el snapshot y obliga a revisar la audiencia.
+5. `bi_integration.bi_segmentation_catalog`, `bi_integration.bi_customer_purchases`, su API `/bi-admin` y su pantalla ya no forman parte del flujo. La eliminación física de las dos tablas está preparada en `bi_campaign_retire_old_staging.sql` y queda pendiente de ejecución y verificación en Neon.
+
+Cuando BI entregue la integración definitiva, una carga controlada debe extraer tramos completos de la vista materializada, comprobar el conteo esperado y actualizar la réplica PostgreSQL sin exponer credenciales al navegador. Antes de aceptar datos reales habrá que sustituir la restricción de cinco registros y correos de prueba, confirmar vigencia de consentimientos y estados de afiliación, y validar el comportamiento con facturas repetidas, correcciones y llegadas tardías. El importador CSV actual es manual y restringido a la rama de desarrollo; no constituye una sincronización automática.
+
+## Estado de avance histórico (2026-10-26)
 
 - Fases A–C: catálogos, segmentación, vista previa y borradores están implementados; la audiencia todavía usa el lote PostgreSQL provisional.
 - Fase D: simulación sin efectos y despacho manual están implementados. El usuario confirmó que recibió la invitación, abrió la encuesta pública y pudo responderla usando la ruta `/campaign-invitation/:token` de `pec-public-surveys-web`. El código guarda la respuesta en `sspectresult` y consume el token/correlación en una transacción; falta comprobar por lectura de base de datos que el resultado de esta ejecución quedó persistido con la correlación esperada.
@@ -18,6 +28,8 @@
 - Ciclo de vida en interfaz: el listado y el detalle presentan Programar, Suspender y Reanudar según el estado de la campaña. Programar y Reanudar permanecen deshabilitados mientras el endpoint `automation/status` reporte el worker apagado; Suspender sigue disponible para campañas programadas o activas. Todas las transiciones requieren confirmación mediante los popups compartidos.
 - El usuario indicó que las tablas BI definitivas no estarán disponibles durante al menos un mes. Hasta recibirlas, usar el lote provisional solo en el entorno autorizado con destinatarios controlados y no presentarlo como fuente real BI. La automatización local fue autorizada posteriormente y no implica aprobación para producción.
 - UX de Campaign: fechas visibles en día/mes/año con calendario, limpieza de fechas y avisos/confirmaciones con los popups compartidos de PEC. El detalle distingue ahora simulación sin efectos, envío manual inmediato y programación automática aún deshabilitada; los estados de ejecución se muestran en español y la fuente provisional se identifica sin exponer su código interno.
+- Audiencia recurrente: la segmentación y el rango fijo de compra se conservan en todas las ocurrencias. Vista previa, simulación y despacho excluyen las facturas ya registradas en el ledger de esa campaña. La unicidad sigue siendo por campaña y factura.
+- UX de seguimiento: el listado tiene actualización manual y automática cada 30 segundos para tabla, resumen y estado del proceso. El detalle actualiza campaña, historial y estado automático cada 10 segundos solo mientras haya una ejecución pendiente/en curso o próxima; el sondeo se pausa al salir de la vista o al ocultar la pestaña. El detalle mantiene plegado el diagnóstico global del worker.
 - La confirmación de envío manual queda ligada a la fecha de evaluación, fuente, snapshot/lote y total de facturas contactables. El backend recalcula y compara esos cuatro valores antes de crear la ejecución; además rechaza una fecha distinta al día actual de la zona horaria de la campaña, ya que el envío inmediato evalúa la audiencia para hoy.
 - El envío manual de respaldo está disponible para campañas en borrador, programadas y activas, previa confirmación y revalidación de la versión guardada. En el detalle, la vista previa y el respaldo son las acciones operativas visibles; la proyección sin envío quedó como herramienta secundaria opcional.
 - Al abrir el detalle de una campaña con División y Departamento, la vista previa se consulta automáticamente para la fecha actual de la zona horaria configurada. La interfaz deja la proyección sin envío plegada como análisis opcional y diferencia el calendario guardado del proceso automático aún no habilitado.
@@ -52,11 +64,9 @@ Utilizar las fuentes siguientes:
 
 - Empresa: catálogo existente de PEC.
 - Formato: catálogo existente de PEC.
-- División: bi_integration.bi_segmentation_catalog.
-- Departamento: bi_integration.bi_segmentation_catalog.
-- Clasificación auxiliar: bi_integration.bi_segmentation_catalog.
-- Clientes y compras: bi_integration.bi_customer_purchases.
-- Local: determinar su origen real antes de integrarlo.
+- Departamento, Clasificación y Subclasificación: `bi_integration.mqt_venta_afiliado_mes` en la prueba actual.
+- Clientes y compras: `bi_integration.mqt_venta_afiliado_mes`, consolidados por `NUMERODOCUMENTO`.
+- Local: catálogo PEC `sspectestablishment`, identificado desde `COD_REF`.
 
 Empresa y Formato también aparecen en las tablas BI provisionales, por lo que se deben validar sus correspondencias con los catálogos reales de PEC.
 
@@ -238,7 +248,13 @@ Después continúa con Fase C y Fase D sin esperar nuevas instrucciones, siempre
 Entrega al finalizar cada fase un resumen breve de resultados, pruebas, bloqueos y siguiente acción.
 
 No declarar funcionalidad completada sin evidencia de pruebas.
-# Administración temporal de datos BI
+# Administración temporal de datos BI (retirada)
 
-Mientras la integración definitiva con CF no está disponible, el superusuario puede administrar los registros provisionales de `bi_integration.bi_segmentation_catalog` y `bi_integration.bi_customer_purchases` desde la ruta `surveys/bi-admin`. La API vuelve a validar el rol `superadmin`; ocultar el acceso en Angular no constituye el control de seguridad. Las claves compuestas no se modifican durante la edición y las eliminaciones requieren confirmación explícita.
+La ruta `surveys/bi-admin` y el endpoint `/bi-admin` se retiraron porque escribían únicamente en las dos tablas provisionales anteriores. La carga de prueba actual utiliza la réplica cruda de 21 columnas y scripts restringidos al destino de desarrollo autorizado.
+
+## Decisión temporal de interfaz: desfase post-compra (2026-11-13)
+
+El formulario de Campaign oculta `postPurchaseOffset` y las campañas nuevas guardan `0` por defecto. El contrato y el cálculo de elegibilidad conservan el campo para reactivarlo si negocio lo solicita. Al editar una campaña antigua, se mantiene su valor guardado; si es mayor que cero, la interfaz informa que la espera continúa activa. No se cambian campañas existentes ni se ejecutan migraciones para esta decisión. Esta decisión reemplaza temporalmente la visibilidad del campo descrita en `PEC-SC-FOUND-001` RB-088, sin reemplazar la validación y semántica de RB-020 a RB-022.
+
+El filtro de fechas de compra se muestra directamente como `desde` y `hasta` para envíos únicos y recurrentes, sin selector entre «todas» y «desde una fecha». Ambos límites son obligatorios al guardar desde la interfaz; la API bloquea vista previa, simulación, programación y ejecución manual o automática si falta cualquiera, incluso en campañas antiguas. El proveedor PostgreSQL también rechaza consultas sin rango completo para impedir una audiencia sin límite temporal. El rango permanece fijo en todas las ejecuciones recurrentes; la deduplicación por campaña y factura se mantiene. Una recurrencia solo puede incorporar facturas de ese rango que aún no hayan sido invitadas, por ejemplo si llegan tarde a la fuente.
 
