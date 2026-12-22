@@ -1,5 +1,12 @@
 # Contrato API Interno - Automated Survey Campaigns
 
+## Decisiones vigentes — 2026-12-21
+
+**Estado DRAFT conservado.** audience-load y audience-preview son lecturas locales. audience-reload es reintento de carga ausente/fallida: con READY/PENDING/LOADING responde queued: false y no consulta compras de BigQuery. Guardar cambios reales de fechas/filtros reemplaza la carga. Se conservan las validaciones de acceso y precondiciones de envío.
+
+Fuente consolidada: [PEC-SC-BI-002](PEC-SC-BI-002.md). Esta actualización prevalece sobre las reglas históricas incompatibles de este documento; esas reglas quedan **SUPERSEDIDAS**. Las propuestas no implementadas y las verificaciones pendientes se identifican en el documento consolidado.
+
+
 | Campo | Valor |
 |---|---|
 | ID | PEC-SC-API-001 |
@@ -13,7 +20,7 @@
 
 **Decisión vigente (2026-12-21):** crear o actualizar una campaña exige ambas fechas de compra, al menos un Departamento y una Clasificación en la segmentación actual, y una programación completa y coherente (modalidad, fechas, hora y frecuencia cuando corresponda). La creación conserva `DRAFT`; programar y enviar son acciones separadas. Empresa, Formato, Local y Subclasificación son filtros opcionales. Esta decisión sustituye las referencias anteriores de este borrador a guardar campañas incompletas o a Empresa obligatoria.
 
-**Diseño de integración pendiente:** [PEC-SC-BI-002](PEC-SC-BI-002.md) describe las fuentes nuevas, la preparación asíncrona de la audiencia y su lectura local. Las rutas, estados de carga y contratos específicos aún deben diseñarse; los contratos actuales siguen vigentes hasta implementarlos.
+**Integración implementada en desarrollo:** [PEC-SC-BI-002](PEC-SC-BI-002.md) documenta las fuentes, rutas, persistencia y evidencias actuales. La validación productiva sigue pendiente.
 
 ## 1. Hallazgos de convenciones actuales
 

@@ -1,5 +1,12 @@
 # PEC-SC-INTEG-001 — Especificación de Integraciones
 
+## Decisiones vigentes — 2026-12-21
+
+**Estado DRAFT conservado.** Integración de código disponible: CF comercial por POST para niveles 2/3; subclasificaciones y compras desde BigQuery con credenciales construidas desde variables de entorno. Empresa/Formato/Local provienen de PEC. El envío usa candidatos de PostgreSQL; la aceptación del proveedor no acredita entrega.
+
+Fuente consolidada: [PEC-SC-BI-002](PEC-SC-BI-002.md). Esta actualización prevalece sobre las reglas históricas incompatibles de este documento; esas reglas quedan **SUPERSEDIDAS**. Las propuestas no implementadas y las verificaciones pendientes se identifican en el documento consolidado.
+
+
 ## Automated Survey Campaigns
 
 | Campo | Valor |

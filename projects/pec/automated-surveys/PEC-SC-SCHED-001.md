@@ -1,5 +1,12 @@
 # PEC-SC-SCHED-001 — Diseño de Scheduling y Ejecución
 
+## Decisiones vigentes — 2026-12-21
+
+**Estado DRAFT conservado.** El scheduler reutiliza READY sin exigir asOfDate reciente por fecha de ejecución; no encola recargas automáticas desde BigQuery. La deduplicación de compras invitadas se mantiene. Al finalizar, el worker elimina staging en su siguiente revisión sin la antigua retención de siete días, cuando no existen ejecuciones pendientes/en curso.
+
+Fuente consolidada: [PEC-SC-BI-002](PEC-SC-BI-002.md). Esta actualización prevalece sobre las reglas históricas incompatibles de este documento; esas reglas quedan **SUPERSEDIDAS**. Las propuestas no implementadas y las verificaciones pendientes se identifican en el documento consolidado.
+
+
 ## Automated Survey Campaigns
 
 | Campo | Valor |

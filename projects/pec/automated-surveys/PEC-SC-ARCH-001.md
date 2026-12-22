@@ -1,5 +1,12 @@
 # Informe de Arquitectura - Automated Survey Campaigns
 
+## Decisiones vigentes — 2026-12-21
+
+**Estado DRAFT conservado.** Las inyecciones activas son CampaignLiveCatalogProvider para catálogos y CampaignStagedAudienceProvider para audiencia. El worker carga BigQuery a PostgreSQL. Todos los lectores de filtros usan Campaign.filters y el mapeador del contrato HTTP; no dependen de vistas de compatibilidad.
+
+Fuente consolidada: [PEC-SC-BI-002](PEC-SC-BI-002.md). Esta actualización prevalece sobre las reglas históricas incompatibles de este documento; esas reglas quedan **SUPERSEDIDAS**. Las propuestas no implementadas y las verificaciones pendientes se identifican en el documento consolidado.
+
+
 > **Diseño de integración BI pendiente:** [PEC-SC-BI-002](PEC-SC-BI-002.md) describe la carga temporal versionada por campaña desde BigQuery, el servicio comercial de CF y los puntos abiertos. El proveedor sintético sigue siendo el comportamiento actual; el documento enlazado prevalece sobre propuestas históricas en el alcance nuevo.
 
 | Campo | Valor |

@@ -1,5 +1,12 @@
 # Especificación Funcional - Automated Survey Campaigns
 
+## Decisiones vigentes — 2026-12-21
+
+**Estado DRAFT conservado.** Las reglas vigentes son rango fijo, reutilización de audiencia PostgreSQL y extracción de compras solo al crear/cambiar segmentación o reintentar una carga ausente/fallida. La frecuencia no dispara otra extracción. Se conservan los códigos jerárquicos de filtros.
+
+Fuente consolidada: [PEC-SC-BI-002](PEC-SC-BI-002.md). Esta actualización prevalece sobre las reglas históricas incompatibles de este documento; esas reglas quedan **SUPERSEDIDAS**. Las propuestas no implementadas y las verificaciones pendientes se identifican en el documento consolidado.
+
+
 | Campo | Valor |
 |---|---|
 | ID | PEC-SC-FOUND-001 |

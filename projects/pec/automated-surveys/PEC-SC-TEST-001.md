@@ -1,5 +1,12 @@
 # PEC-SC-TEST-001 — Estrategia de Pruebas
 
+## Decisiones vigentes — 2026-12-21
+
+**Estado DRAFT conservado.** Verificaciones requeridas: creación carga asíncrona; edición ajena a segmentación conserva datos; cambio de fechas/filtros reemplaza únicamente esa campaña; refresco READY no llama BigQuery; ticks recurrentes reutilizan READY; carga fallida permite reintento; cancelación/finalización limpian staging y conservan ledger/respuestas. Las pruebas locales/builds no sustituyen validación productiva.
+
+Fuente consolidada: [PEC-SC-BI-002](PEC-SC-BI-002.md). Esta actualización prevalece sobre las reglas históricas incompatibles de este documento; esas reglas quedan **SUPERSEDIDAS**. Las propuestas no implementadas y las verificaciones pendientes se identifican en el documento consolidado.
+
+
 > **Cobertura pendiente de integración BI:** las verificaciones para cargas temporales por campaña, servicio comercial, BigQuery y limpieza se especifican en [PEC-SC-BI-002](PEC-SC-BI-002.md), sección 6. No son evidencia de ejecución ni autorización de envíos o escrituras en producción.
 
 ## Automated Survey Campaigns

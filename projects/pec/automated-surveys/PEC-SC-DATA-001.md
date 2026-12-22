@@ -1,5 +1,12 @@
 # Modelo de Datos - Automated Survey Campaigns
 
+## Decisiones vigentes — 2026-12-21
+
+**Estado DRAFT conservado.** El inventario vigente contiene ocho tablas en public. Los seis modelos de segmentación y sus vistas de compatibilidad fueron retirados; CampaignFilter es la persistencia actual, no JSONB en Campaign. PK/FK internas INTEGER; códigos externos como texto. El reinicio de desarrollo y la eliminación de la réplica sintética fueron operaciones posteriores a las notas históricas de conservación que aparecen más abajo.
+
+Fuente consolidada: [PEC-SC-BI-002](PEC-SC-BI-002.md). Esta actualización prevalece sobre las reglas históricas incompatibles de este documento; esas reglas quedan **SUPERSEDIDAS**. Las propuestas no implementadas y las verificaciones pendientes se identifican en el documento consolidado.
+
+
 | Campo | Valor |
 |---|---|
 | ID | PEC-SC-DATA-001 |
