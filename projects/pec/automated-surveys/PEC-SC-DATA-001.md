@@ -11,6 +11,10 @@
 
 > Este documento propone un **modelo lógico**, no un schema Prisma definitivo. Los tipos expresan intención conceptual; el mapeo físico y las restricciones finales requieren resolver los puntos **OPEN**. No se modifica el modelo existente de Survey en esta propuesta.
 
+**Decisión vigente (2026-12-21):** `DRAFT` indica que la campaña aún no está programada; ya no permite guardar sin rango de compras, Departamento, Clasificación y calendario completos. Empresa es opcional. Esta regla sustituye las referencias anteriores a borradores incompletos y a Empresa requerida para programar; no implica un cambio de esquema.
+
+**Diseño de integración pendiente:** [PEC-SC-BI-002](PEC-SC-BI-002.md) define la propuesta de cargas temporales versionadas por campaña en `public`, con lectura local, publicación y limpieza seguras. Sustituye para ese diseño las indicaciones históricas de no persistir la audiencia o usar `bi_integration` como ubicación definitiva. No se han diseñado ni ejecutado migraciones para esta propuesta.
+
 ## 1. Objetivo y principios
 
 Definir los datos que permiten configurar campañas, conservar selecciones multiselect, ejecutar calendarios, registrar resultados por compra/destinatario y atribuir respuestas con seguridad.
@@ -693,7 +697,14 @@ El nuevo encabezado entregado para `lafavorita-182519.EDWH_REP.MQT_VENTA_AFILIAD
 
 La réplica cruda `bi_integration.mqt_venta_afiliado_mes` de la rama Neon de desarrollo tiene 21 columnas. El importador exige un CSV completo por rango de fecha y local y una cantidad total verificada independientemente; reemplaza ese tramo en una transacción. La jerarquía ya viene en el extracto, por lo que la consulta por código de barras al servicio de artículos no es requisito para esta fuente.
 
+
 ### Prueba integrada de cinco facturas sintéticas
+
+**Regla vigente de reutilización de audiencia (2026-12-21):** visualizar y actualizar la vista previa leen PostgreSQL. Una audiencia READY se reutiliza en todas las ejecuciones con la segmentación guardada, sin exigir una consulta de BigQuery por la fecha de ejecución. Crear una campaña o cambiar fechas de compra/filtros reemplaza su snapshot y sus líneas mediante borrado con cascada y una nueva carga pendiente en la transacción del guardado. Cambios ajenos a segmentación conservan la audiencia. El endpoint de recarga no encola cargas si ya existe READY/PENDING/LOADING; mantiene el reintento explícito para cargas fallidas o ausentes. Cancelar solicita limpieza inmediata; el worker limpia campañas finalizadas en su siguiente revisión (cada 60 segundos), siempre que no tengan ejecuciones pendientes o en curso. Se conservan invitaciones, intentos y respuestas para reportes.
+
+**Estado posterior de la unificación (2026-12-21):** las lecturas del módulo cargan directamente `Campaign.filters` y reconstruyen en memoria los grupos del contrato HTTP. Se retiraron de Prisma los seis modelos anteriores y se eliminaron sus vistas en la base de desarrollo mediante `campaign_remove_filter_views.sql`. Se verificó que se conservaron íntegramente las 676 selecciones y las 14 campañas. Esta decisión sustituye la etapa transitoria con vistas; producción debe aplicar el SQL correspondiente junto con este API. No se truncaron registros.
+
+**Actualización de persistencia (2026-12-21):** el guardado de filtros se unifica en `public.sspectcampaignfilter`, con PK INTEGER autoincremental, FK INTEGER de campaña y unicidad campaña/tipo/código externo. Los códigos externos permanecen como texto. Las seis relaciones anteriores se conservan como vistas de compatibilidad para limitar el cambio a la persistencia del guardado y mantener las lecturas y el contrato HTTP existentes. El SQL manual `pec-api/prisma/manual-sql/campaign_unified_filters.sql` copia las selecciones y reemplaza las seis tablas por vistas en una transacción; debe aplicarse coordinado con el API. No se ejecutó en la base ni se truncaron datos. Las instrucciones y el inventario final están en `campaign_unified_filters.md`, junto al SQL.
 
 Se insertaron cinco facturas con identificadores y nombres sintéticos y tres direcciones de prueba autorizadas en la réplica de desarrollo. `CampaignRawBiTestProvider` consulta directamente esa tabla para catálogos, vista previa y candidatos de envío. Rechaza una cantidad distinta de cinco, registros que no sean sintéticos o un destino Neon distinto. Resuelve `COD_REF` contra el `code` del local PEC activo y obtiene de ese local el formato y la empresa. Comprueba que el nombre `FORMATO` coincida con el formato PEC.
 

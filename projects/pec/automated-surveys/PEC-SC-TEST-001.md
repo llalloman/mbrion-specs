@@ -1,5 +1,7 @@
 # PEC-SC-TEST-001 — Estrategia de Pruebas
 
+> **Cobertura pendiente de integración BI:** las verificaciones para cargas temporales por campaña, servicio comercial, BigQuery y limpieza se especifican en [PEC-SC-BI-002](PEC-SC-BI-002.md), sección 6. No son evidencia de ejecución ni autorización de envíos o escrituras en producción.
+
 ## Automated Survey Campaigns
 
 | Campo | Valor |
@@ -12,6 +14,8 @@
 | Idioma | Español; nombres técnicos de tests en inglés |
 
 > Define los escenarios y evidencias de QA para Automated Survey Campaigns, alineados con ARCH-001, FOUND-001, DATA-001, API-001, INTEG-001 y SCHED-001. No crea pruebas ni convierte puntos **OPEN** de esos documentos en reglas aprobadas.
+
+**Decisión vigente (2026-12-21):** el guardado de `DRAFT` requiere rango de compras, Departamento, Clasificación y calendario completos; una frecuencia incompatible se rechaza antes de guardar. El guardado no programa ni envía. Esta regla sustituye los casos anteriores que permitían `DRAFT` incompleto o exigían Empresa como filtro obligatorio.
 
 ## 1. Objetivo
 

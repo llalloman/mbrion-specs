@@ -11,6 +11,10 @@
 
 > Este documento define el contrato Angular/PEC API de Campaign. Separa rutas internas existentes de contratos externos OPEN; no define rutas CF/Analytics ni Emblue.
 
+**Decisión vigente (2026-12-21):** crear o actualizar una campaña exige ambas fechas de compra, al menos un Departamento y una Clasificación en la segmentación actual, y una programación completa y coherente (modalidad, fechas, hora y frecuencia cuando corresponda). La creación conserva `DRAFT`; programar y enviar son acciones separadas. Empresa, Formato, Local y Subclasificación son filtros opcionales. Esta decisión sustituye las referencias anteriores de este borrador a guardar campañas incompletas o a Empresa obligatoria.
+
+**Diseño de integración pendiente:** [PEC-SC-BI-002](PEC-SC-BI-002.md) describe las fuentes nuevas, la preparación asíncrona de la audiencia y su lectura local. Las rutas, estados de carga y contratos específicos aún deben diseñarse; los contratos actuales siguen vigentes hasta implementarlos.
+
 ## 1. Hallazgos de convenciones actuales
 
 Inspeccionados controllers, DTOs, guards, paginación y filtros globales de `pec-api`:

@@ -1,5 +1,7 @@
 # PEC — Plan maestro de implementación autónoma de Campaign
 
+> **Diseño nuevo pendiente:** [PEC-SC-BI-002](PEC-SC-BI-002.md) recoge las decisiones de BigQuery, catálogos CF y carga temporal por campaña en `public`. Los apartados inferiores sobre fuentes y fases describen el estado de prueba o decisiones históricas; no prueban que la integración nueva esté implementada. Ante diferencias, prevalece el documento nuevo para su alcance.
+
 ## Flujo vigente de pruebas (2026-12-18)
 
 1. Los cinco registros sintéticos están en `bi_integration.mqt_venta_afiliado_mes`, réplica PostgreSQL de la estructura de la vista materializada. No se consultan directamente desde BigQuery durante la navegación.
